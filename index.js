@@ -46,6 +46,7 @@ client.on("messageCreate", (message) => {
     content: message.content || "",
     attachments: message.attachments.map((a) => a.url),
     timestamp: message.createdTimestamp,
+    pinned: message.pinned,
   };
 
   saveTracked(tracked);
@@ -76,6 +77,7 @@ async function archiveOldMessages() {
   for (const [msgId, data] of Object.entries(tracked)) {
     const age = now - data.timestamp;
     if (age < MAX_AGE_MS) continue;
+    if (data.pinned) continue; // skip pinned messages
 
     // Build archive embed
     const embed = new EmbedBuilder()
@@ -149,6 +151,7 @@ client.once("ready", async () => {
         content: msg.content || "",
         attachments: [...msg.attachments.values()].map((a) => a.url),
         timestamp: msg.createdTimestamp,
+        pinned: msg.pinned,
       };
       newlyTracked++;
     });
